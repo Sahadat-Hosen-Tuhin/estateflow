@@ -7,6 +7,7 @@ import PropertySection from './components/property-section'
 import TestimonialsSection from './components/testimonials-section'
 import BlogArticlesSection from './components/blog-articles-section'
 import FAQSection from './components/faq-section'
+import ContactSection from './components/contact-section'
 
 function App() {
   return (
@@ -21,6 +22,7 @@ function App() {
       <TestimonialsSection />
       <BlogArticlesSection />
       <FAQSection />
+      <ContactSection />
       <div className="px-3 py-3 sm:px-6 sm:py-4">
         <Footer />
       </div>

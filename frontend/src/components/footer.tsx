@@ -15,7 +15,7 @@ const footerSections = [
       { label: 'About Us', href: '/about' },
       { label: 'Properties', href: '/properties' },
       { label: 'Blog', href: '/blog' },
-      { label: 'Contact Us', href: '/contact' },
+      { label: 'Contact Us', href: '#contact-banner' },
     ],
   },
   {

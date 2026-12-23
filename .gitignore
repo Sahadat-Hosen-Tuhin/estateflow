@@ -1,6 +1,7 @@
 # Dependencies
 node_modules/
 feature-requirement.txt
+developmentrules.txt
 
 # Build output
 dist/

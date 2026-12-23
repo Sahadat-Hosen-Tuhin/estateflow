@@ -79,7 +79,7 @@ function Footer() {
             and exclusive project announcements.
           </p>
 
-          <div className="mt-7">
+          <div className="mt-7" id="contact">
             <h2 className="text-[10px] font-semibold">Contact Information</h2>
             <address className="mt-2 flex flex-col gap-2 not-italic text-[10px]">
               <a

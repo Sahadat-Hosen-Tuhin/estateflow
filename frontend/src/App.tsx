@@ -1,6 +1,10 @@
 import Footer from './components/footer'
 import Header from './components/header'
 import Hero from './components/hero'
+import FindPropertySection from './components/find-property-section'
+import ExploreByLifestyle from './components/explore-by-lifestyle'
+import PropertySection from './components/property-section'
+import TestimonialsSection from './components/testimonials-section'
 
 function App() {
   return (
@@ -9,6 +13,10 @@ function App() {
         <Header />
         <Hero />
       </div>
+      <PropertySection />
+      <FindPropertySection />
+      <ExploreByLifestyle />
+      <TestimonialsSection />
       <div className="px-3 py-3 sm:px-6 sm:py-4">
         <Footer />
       </div>

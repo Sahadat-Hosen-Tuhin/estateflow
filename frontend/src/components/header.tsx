@@ -24,9 +24,11 @@ function Header() {
         }
       }}
       onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setIsMobileMenuOpen(false)
+        if (!event.currentTarget.contains(event.relatedTarget))
+          setIsMobileMenuOpen(false)
       }}
-      className="absolute inset-x-0 top-0 z-30 mx-auto max-w-[1400px] px-5 pt-5 sm:px-8 lg:px-[8%]">
+      className="absolute inset-x-0 top-0 z-30 mx-auto max-w-[1400px] px-5 pt-5 sm:px-8 lg:px-[8%]"
+    >
       <div className="relative flex h-9 items-center justify-between">
         <a
           aria-label="EstateFlow home"
@@ -54,8 +56,11 @@ function Header() {
           ))}
         </nav>
 
-        <a href="#contact-banner" className="hidden rounded-full bg-black px-5 py-2.5 text-sm text-white md:block">
-          Sell a property
+        <a
+          href="/workspace"
+          className="hidden rounded-full bg-black px-5 py-2.5 text-sm text-white md:block"
+        >
+          Workspace
         </a>
 
         <button
@@ -75,7 +80,10 @@ function Header() {
         aria-label="Mobile navigation"
         inert={!isMobileMenuOpen}
         initial={false}
-        animate={{ opacity: isMobileMenuOpen ? 1 : 0, y: isMobileMenuOpen ? 0 : -8 }}
+        animate={{
+          opacity: isMobileMenuOpen ? 1 : 0,
+          y: isMobileMenuOpen ? 0 : -8,
+        }}
         transition={{ duration: reduced ? 0 : 0.2 }}
         className="absolute inset-x-5 top-full mt-3 flex flex-col gap-1 rounded-2xl bg-white/90 p-2 text-sm shadow-lg backdrop-blur-md sm:inset-x-8 md:hidden"
       >
@@ -89,6 +97,12 @@ function Header() {
             {link.label}
           </a>
         ))}
+        <a
+          className="rounded-xl px-4 py-2 hover:bg-[#e6f3da]"
+          href="/workspace"
+        >
+          Workspace
+        </a>
       </motion.nav>
     </motion.header>
   )

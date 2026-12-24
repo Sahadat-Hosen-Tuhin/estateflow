@@ -1,3 +1,4 @@
+import { api } from '../workspace/api'
 import { motion } from 'framer-motion'
 import { useReveal } from './use-reveal'
 import { useState, type FormEvent } from 'react'
@@ -25,17 +26,34 @@ const footerSections = [
   },
 ]
 
-function Footer() {
+function Footer({ connected = false }: { connected?: boolean }) {
   const reveal = useReveal()
   const [signupMessage, setSignupMessage] = useState('')
 
-  function handleSignup(event: FormEvent<HTMLFormElement>) {
+  async function handleSignup(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (connected) {
+      const form = event.currentTarget
+      try {
+        await api('public/newsletter', {
+          email: new FormData(form).get('email'),
+          consent: true,
+        })
+        form.reset()
+        setSignupMessage('Demo consent recorded. No email will be sent.')
+      } catch (err) {
+        setSignupMessage((err as Error).message)
+      }
+      return
+    }
     setSignupMessage('Valid format. This preview does not store your address.')
   }
 
   return (
-    <motion.footer {...reveal()} className="mx-auto flex min-h-[340px] w-full max-w-[1400px] flex-col overflow-hidden rounded-[22px] border-2 border-white bg-[#eaffdf] text-[#171717]">
+    <motion.footer
+      {...reveal()}
+      className="mx-auto flex min-h-[340px] w-full max-w-[1400px] flex-col overflow-hidden rounded-[22px] border-2 border-white bg-[#eaffdf] text-[#171717]"
+    >
       <div className="grid flex-1 grid-cols-1 gap-y-10 px-6 py-9 sm:px-10 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.35fr)] lg:gap-x-8 lg:px-14 lg:pb-6 lg:pt-10">
         <section aria-labelledby="estateflow-name">
           <p
@@ -45,7 +63,8 @@ function Footer() {
             EstateFlow
           </p>
           <p className="mt-3 max-w-[285px] text-sm leading-[1.25]">
-            Browse sample listings and discover a neighborhood that feels like home.
+            Browse sample listings and discover a neighborhood that feels like
+            home.
           </p>
 
           <div className="mt-7" id="contact">
@@ -70,7 +89,9 @@ function Footer() {
                   className="h-3 w-3 shrink-0 object-contain"
                   src={locationIcon}
                 />
-                <span>Los Angeles, CA (demo)</span>
+                <span>
+                  {connected ? 'Dhaka, Bangladesh' : 'Los Angeles, CA (demo)'}
+                </span>
               </p>
             </address>
           </div>
@@ -106,12 +127,18 @@ function Footer() {
           </nav>
 
           <div className="mt-8 flex justify-center sm:justify-end">
-            <form className="w-full max-w-[302px]" onInput={() => setSignupMessage('')} onSubmit={handleSignup}>
+            <form
+              className="w-full max-w-[302px]"
+              onInput={() => setSignupMessage('')}
+              onSubmit={handleSignup}
+            >
               <label
                 className="mb-2 block text-sm font-semibold"
                 htmlFor="footer-email"
               >
-                Newsletter preview (no subscriptions yet)
+                {connected
+                  ? 'Save newsletter consent (fictional email only)'
+                  : 'Newsletter preview (no subscriptions yet)'}
               </label>
               <div className="flex h-11 items-center rounded-full border border-[#8fe66a] bg-white/50 p-[3px]">
                 <input
@@ -126,7 +153,7 @@ function Footer() {
                   className="h-full rounded-full bg-[#d3f2c5] px-3 text-sm font-semibold transition-colors hover:bg-[#c4ecb2] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#55bd35]"
                   type="submit"
                 >
-                  Check format
+                  {connected ? 'Opt in' : 'Check format'}
                 </button>
               </div>
               <p aria-live="polite" className="mt-2 text-sm">
@@ -138,7 +165,9 @@ function Footer() {
       </div>
 
       <div className="flex flex-col items-center justify-between gap-4 border-t border-[#c9f2aa] px-6 py-4 sm:px-10 md:flex-row lg:px-14">
-        <a className="text-sm underline" href="#home">Back to top</a>
+        <a className="text-sm underline" href="#home">
+          Back to top
+        </a>
         <p className="text-center text-sm text-[#20233d]">
           &copy; {new Date().getFullYear()} EstateFlow. All Rights Reserved.
         </p>

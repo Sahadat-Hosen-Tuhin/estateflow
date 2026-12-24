@@ -1,7 +1,14 @@
+import { photos, type Listing } from '../workspace/api'
 import { motion } from 'framer-motion'
 import Reveal from './reveal'
 import { useReveal } from './use-reveal'
-import { categories as propertyCategories, prices, rentPrices, emptySearch, type SearchAction } from '../search'
+import {
+  categories as propertyCategories,
+  prices,
+  rentPrices,
+  emptySearch,
+  type SearchAction,
+} from '../search'
 import { useState, type FormEvent } from 'react'
 import { ArrowUpRight, ChevronDown, Search, Star } from 'lucide-react'
 import desktopHeroImage from '../assets/Hero-section-image/Futuristic Villa by the Pool.webp'
@@ -42,12 +49,31 @@ const filterFields = [
   },
 ] as const
 
-function Hero({ onSearch }: { onSearch: SearchAction }) {
+function Hero({
+  onSearch,
+  listings,
+}: {
+  onSearch: SearchAction
+  listings?: Listing[]
+}) {
+  const featured = listings?.find((r) => r.featured) || listings?.[0]
   const reveal = useReveal()
   const [activeTab, setActiveTab] =
     useState<(typeof propertyTabs)[number]>('Buy')
   const [filters, setFilters] = useState(emptySearch)
   const activeCategory = filters.propertyType || 'All'
+
+  function options(field: (typeof filterFields)[number]) {
+    if (listings && field.key === 'location')
+      return [...new Set(listings.map((p) => p.branch))]
+    if (listings && field.key === 'priceRange')
+      return activeTab === 'Rent'
+        ? ['Under 30k', '30k - 40k', '40k - 60k', '60k+']
+        : ['Under 7M', '7M - 9M', '9M - 12M', '12M+']
+    return field.key === 'priceRange' && activeTab === 'Rent'
+      ? rentPrices
+      : field.options
+  }
 
   function handleSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -102,62 +128,85 @@ function Hero({ onSearch }: { onSearch: SearchAction }) {
           </a>
         </Reveal>
 
-        <motion.article {...reveal(1, 'zoom')} className="lift-card relative ml-auto mt-14 md:absolute md:mt-0 z-10 w-[min(320px,calc(100vw-2.5rem))] rounded-xl bg-white/80 p-3 shadow-md backdrop-blur-md md:right-[8%] md:top-28 md:w-[265px] md:rounded-lg md:p-2 md:shadow-sm lg:p-3">
-          <div className="flex gap-2">
-            <img
-              alt="Modern villa"
-              className="h-14 w-20 rounded-md object-cover sm:h-16 sm:w-[86px] md:h-[43px] md:w-[58px] lg:h-[58px] lg:w-[80px]"
-              src={desktopHeroImage}
-            />
-            <div className="min-w-0 pt-0.5">
-              <p className="flex items-center gap-1 text-xs font-semibold uppercase tracking-[0.7px]">
-                <Star
-                  aria-hidden="true"
-                  className="h-2 w-2 fill-[#151515] md:h-[7px] md:w-[7px] lg:h-2 lg:w-2"
-                />
-                Featured Property
-              </p>
-              <h2 className="mt-1 truncate text-sm font-semibold md:text-xs">
-                The Cedar Residence
-              </h2>
-              <p className="mt-0.5 text-xs text-[#404747]">
-                Los Angeles, California
-              </p>
+        {(!listings || featured) && (
+          <motion.article
+            {...reveal(1, 'zoom')}
+            className="lift-card relative ml-auto mt-14 md:absolute md:mt-0 z-10 w-[min(320px,calc(100vw-2.5rem))] rounded-xl bg-white/80 p-3 shadow-md backdrop-blur-md md:right-[8%] md:top-28 md:w-[265px] md:rounded-lg md:p-2 md:shadow-sm lg:p-3"
+          >
+            <div className="flex gap-2">
+              <img
+                alt="Modern villa"
+                className="h-14 w-20 rounded-md object-cover sm:h-16 sm:w-[86px] md:h-[43px] md:w-[58px] lg:h-[58px] lg:w-[80px]"
+                src={featured ? photos[featured.image] : desktopHeroImage}
+              />
+              <div className="min-w-0 pt-0.5">
+                <p className="flex items-center gap-1 text-xs font-semibold uppercase tracking-[0.7px]">
+                  <Star
+                    aria-hidden="true"
+                    className="h-2 w-2 fill-[#151515] md:h-[7px] md:w-[7px] lg:h-2 lg:w-2"
+                  />
+                  Featured Property
+                </p>
+                <h2 className="mt-1 truncate text-sm font-semibold md:text-xs">
+                  {featured?.name || 'The Cedar Residence'}
+                </h2>
+                <p className="mt-0.5 text-xs text-[#404747]">
+                  {featured
+                    ? featured.branch + ', Dhaka'
+                    : 'Los Angeles, California'}
+                </p>
+              </div>
             </div>
-          </div>
-          <div className="mt-1 flex items-center justify-between">
-            <p className="text-[13px] font-bold md:text-sm">
-              $280,000
-            </p>
-            <div className="flex items-center gap-1">
-              <span className="flex items-center gap-0.5 rounded-full bg-[#eff6e9] px-1 py-0.5 text-xs">
-                <img
-                  alt="Beds"
-                  className="h-3 w-3 md:h-2 md:w-2 lg:h-2.5 lg:w-2.5"
-                  src={bedIcon}
-                />4
-              </span>
-              <span className="flex items-center gap-0.5 rounded-full bg-[#eff6e9] px-1 py-0.5 text-xs">
-                <img
-                  alt="Balconies"
-                  className="h-3 w-3 md:h-2 md:w-2 lg:h-2.5 lg:w-2.5"
-                  src={balconyIcon}
-                />2
-              </span>
+            <div className="mt-1 flex items-center justify-between">
+              <p className="text-[13px] font-bold md:text-sm">
+                {featured
+                  ? 'BDT ' + featured.price.toLocaleString('en-IN')
+                  : '$280,000'}
+              </p>
+              <div className="flex items-center gap-1">
+                <span className="flex items-center gap-0.5 rounded-full bg-[#eff6e9] px-1 py-0.5 text-xs">
+                  <img
+                    alt="Beds"
+                    className="h-3 w-3 md:h-2 md:w-2 lg:h-2.5 lg:w-2.5"
+                    src={bedIcon}
+                  />
+                  {featured?.beds ?? 4}
+                </span>
+                <span className="flex items-center gap-0.5 rounded-full bg-[#eff6e9] px-1 py-0.5 text-xs">
+                  <img
+                    alt="Balconies"
+                    className="h-3 w-3 md:h-2 md:w-2 lg:h-2.5 lg:w-2.5"
+                    src={balconyIcon}
+                  />
+                  2
+                </span>
+              </div>
             </div>
-          </div>
-        </motion.article>
+          </motion.article>
+        )}
 
         <div className="mt-12 hidden w-fit items-center gap-2 rounded-full bg-black/60 p-2 pr-4 text-white md:flex">
           <div aria-hidden="true" className="flex -space-x-2">
             <span className="grid h-6 w-6 place-items-center rounded-full border-2 border-white bg-[#f4eadc]">
-              <img alt="" className="h-3.5 w-3.5 object-contain" src={userIcon} />
+              <img
+                alt=""
+                className="h-3.5 w-3.5 object-contain"
+                src={userIcon}
+              />
             </span>
             <span className="grid h-6 w-6 place-items-center rounded-full border-2 border-white bg-[#e7eee0]">
-              <img alt="" className="h-3.5 w-3.5 object-contain" src={userIcon} />
+              <img
+                alt=""
+                className="h-3.5 w-3.5 object-contain"
+                src={userIcon}
+              />
             </span>
             <span className="grid h-6 w-6 place-items-center rounded-full border-2 border-white bg-[#eee2d8]">
-              <img alt="" className="h-3.5 w-3.5 object-contain" src={userIcon} />
+              <img
+                alt=""
+                className="h-3.5 w-3.5 object-contain"
+                src={userIcon}
+              />
             </span>
           </div>
           <p className="text-xs leading-[1.2]">
@@ -167,8 +216,15 @@ function Hero({ onSearch }: { onSearch: SearchAction }) {
         </div>
       </div>
 
-      <Reveal step={2} className="relative mx-auto mb-5 z-20 w-[calc(100%-24px)] max-w-[1280px] rounded-2xl bg-white/95 p-3 shadow-[0_10px_35px_rgba(15,35,30,0.16)] backdrop-blur-md lg:w-[85%] sm:rounded-[18px] sm:p-4">
-        <div aria-label="Listing type" role="group" className="mb-4 flex flex-wrap items-center gap-1">
+      <Reveal
+        step={2}
+        className="relative mx-auto mb-5 z-20 w-[calc(100%-24px)] max-w-[1280px] rounded-2xl bg-white/95 p-3 shadow-[0_10px_35px_rgba(15,35,30,0.16)] backdrop-blur-md lg:w-[85%] sm:rounded-[18px] sm:p-4"
+      >
+        <div
+          aria-label="Listing type"
+          role="group"
+          className="mb-4 flex flex-wrap items-center gap-1"
+        >
           {propertyTabs.map((tab) => (
             <button
               key={tab}
@@ -187,7 +243,12 @@ function Hero({ onSearch }: { onSearch: SearchAction }) {
               {tab}
             </button>
           ))}
-          <a className="rounded-full px-3 py-2 text-xs hover:bg-[#f0f5ec]" href="#contact-banner">Sell</a>
+          <a
+            className="rounded-full px-3 py-2 text-xs hover:bg-[#f0f5ec]"
+            href="#contact-banner"
+          >
+            Sell
+          </a>
         </div>
 
         <form onSubmit={handleSearch}>
@@ -196,9 +257,7 @@ function Hero({ onSearch }: { onSearch: SearchAction }) {
               <label
                 className={`flex min-w-0 items-center gap-1 sm:gap-2 py-3.5 text-xs ${
                   index % 2 === 0 ? 'border-r' : ''
-                } ${
-                  index < 2 ? 'border-b md:border-b-0' : ''
-                } ${
+                } ${index < 2 ? 'border-b md:border-b-0' : ''} ${
                   index === 1 ? 'md:border-r' : ''
                 } ${
                   index === 3 ? 'md:border-r-0' : ''
@@ -224,7 +283,7 @@ function Hero({ onSearch }: { onSearch: SearchAction }) {
                   value={filters[field.key]}
                 >
                   <option value="">{field.label}</option>
-                  {(field.key === 'priceRange' && activeTab === 'Rent' ? rentPrices : field.options).map((option) => (
+                  {options(field).map((option) => (
                     <option key={option} value={option}>
                       {option}
                     </option>
@@ -240,7 +299,11 @@ function Hero({ onSearch }: { onSearch: SearchAction }) {
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-2 pt-4">
-            <div role="group" aria-label="Property category" className="flex flex-wrap gap-1">
+            <div
+              role="group"
+              aria-label="Property category"
+              className="flex flex-wrap gap-1"
+            >
               {propertyCategories.map((category) => (
                 <button
                   key={category}

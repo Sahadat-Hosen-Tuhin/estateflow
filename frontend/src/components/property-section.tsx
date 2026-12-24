@@ -1,3 +1,4 @@
+import { photos, type Listing } from '../workspace/api'
 import { motion } from 'framer-motion'
 import Reveal from './reveal'
 import { useReveal } from './use-reveal'
@@ -16,10 +17,16 @@ import houseImage from '../assets/property_Section/prop1.webp'
 import villaImage from '../assets/property_Section/prop2.webp'
 import apartmentImage from '../assets/property_Section/prop3.webp'
 
-import { categories, emptySearch, matchesPrice, type SearchAction, type SearchCriteria } from '../search'
+import {
+  categories,
+  emptySearch,
+  matchesPrice,
+  type SearchAction,
+  type SearchCriteria,
+} from '../search'
 import officeImage from '../assets/exploreByLifeStyle/office_Buildings.webp'
 
-const properties = [
+const samples = [
   {
     id: 'casa-verde',
     name: 'Casa Verde',
@@ -78,7 +85,14 @@ const properties = [
   },
 ] as const
 
-function PropertySection({ search, onSearch }: {
+function PropertySection({
+  search,
+  onSearch,
+  listings,
+  selectUnit,
+}: {
+  listings?: Listing[]
+  selectUnit: (id: string) => void
   search: SearchCriteria
   onSearch: SearchAction
 }) {
@@ -87,12 +101,24 @@ function PropertySection({ search, onSearch }: {
   const [savedProperties, setSavedProperties] = useState<string[]>([])
   const [firstProperty, setFirstProperty] = useState(0)
 
-  const filteredProperties = properties.filter((property) =>
-    (!search.propertyType || property.category === search.propertyType) &&
-    (!search.mode || (search.mode === 'New Launch' ? property.launch : property.mode === search.mode)) &&
-    property.location.startsWith(search.location.split(',')[0]) &&
-    property.beds >= Number.parseInt(search.rooms || '0') &&
-    matchesPrice(property.price, search),
+  const properties =
+    listings?.map((r) => ({
+      ...r,
+      location: r.branch + ', Dhaka',
+      image: photos[r.image],
+      agent: 'EstateFlow',
+      area: r.area + ' sq. ft.',
+    })) ?? samples
+  const filteredProperties = properties.filter(
+    (property) =>
+      (!search.propertyType || property.category === search.propertyType) &&
+      (!search.mode ||
+        (search.mode === 'New Launch'
+          ? property.launch
+          : property.mode === search.mode)) &&
+      property.location.startsWith(search.location.split(',')[0]) &&
+      property.beds >= Number.parseInt(search.rooms || '0') &&
+      matchesPrice(property.price, search, !!listings),
   )
   const visibleProperties =
     filteredProperties.length > 0
@@ -112,7 +138,10 @@ function PropertySection({ search, onSearch }: {
   }
 
   function selectCategory(category: (typeof categories)[number]) {
-    onSearch({ ...emptySearch, propertyType: category === 'All' ? '' : category })
+    onSearch({
+      ...emptySearch,
+      propertyType: category === 'All' ? '' : category,
+    })
     setFirstProperty(0)
   }
 
@@ -164,7 +193,11 @@ function PropertySection({ search, onSearch }: {
         </Reveal>
 
         <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
-          <div role="group" aria-label="Browse by category" className="flex flex-wrap gap-1.5">
+          <div
+            role="group"
+            aria-label="Browse by category"
+            className="flex flex-wrap gap-1.5"
+          >
             {categories.map((category) => (
               <button
                 key={category}
@@ -205,17 +238,25 @@ function PropertySection({ search, onSearch }: {
         </div>
 
         <p role="status" className="mt-4 text-sm text-[#414742]">
-          {visibleProperties.length} matched | {Object.values(search).filter(Boolean).join(' / ') || 'All listings'}
+          {visibleProperties.length} matched |{' '}
+          {Object.values(search).filter(Boolean).join(' / ') || 'All listings'}
           {Object.values(search).some(Boolean) && (
-            <button className="ml-3 underline" onClick={() => selectCategory('All')}>Clear filters</button>
+            <button
+              className="ml-3 underline"
+              onClick={() => selectCategory('All')}
+            >
+              Clear filters
+            </button>
           )}
         </p>
         <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 2xl:grid-cols-4">
-          {visibleProperties.map((property, index) => {
+          {visibleProperties.slice(0, 4).map((property, index) => {
             const isSaved = savedProperties.includes(property.id)
 
             return (
-              <motion.article {...reveal(index, 'zoom')} layout="position"
+              <motion.article
+                {...reveal(index, 'zoom')}
+                layout="position"
                 className="lift-card group overflow-hidden rounded-[17px] border border-[#d9e2d4] bg-white shadow-[0_8px_24px_rgba(36,52,34,0.07)]"
                 key={property.id}
               >
@@ -232,7 +273,11 @@ function PropertySection({ search, onSearch }: {
                       className="h-2.5 w-2.5 object-contain"
                       src={verifyIcon}
                     />
-                    {property.mode === 'Rent' ? 'For Rent' : property.launch ? 'New Launch' : 'For Sale'}
+                    {property.mode === 'Rent'
+                      ? 'For Rent'
+                      : property.launch
+                        ? 'New Launch'
+                        : 'For Sale'}
                   </span>
                   <button
                     aria-label={
@@ -273,6 +318,7 @@ function PropertySection({ search, onSearch }: {
                     <a
                       aria-label={`Ask about ${property.name}`}
                       className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#eff6e9] transition-colors hover:bg-[#d6f4bd]"
+                      onClick={() => selectUnit(property.id)}
                       href="#contact-banner"
                     >
                       <ArrowUpRight aria-hidden="true" size={15} />
@@ -294,7 +340,8 @@ function PropertySection({ search, onSearch }: {
                   >
                     <li className="flex items-center gap-1 rounded-full bg-[#eff6e9] px-1.5 py-1 text-xs">
                       <img alt="" className="h-2.5 w-2.5" src={bedIcon} />
-                      {property.beds || 'Open plan'} {property.beds > 0 && 'Beds'}
+                      {property.beds || 'Open plan'}{' '}
+                      {property.beds > 0 && 'Beds'}
                     </li>
                     <li className="flex items-center gap-1 rounded-full bg-[#eff6e9] px-1.5 py-1 text-xs">
                       <img alt="" className="h-2.5 w-2.5" src={bathIcon} />
@@ -309,8 +356,8 @@ function PropertySection({ search, onSearch }: {
                       {property.area}
                     </li>
                     <li className="flex items-center gap-1 rounded-full bg-[#eff6e9] px-1.5 py-1 text-xs">
-                      <img alt="" className="h-2.5 w-2.5" src={balconyIcon} />
-                      2 Balconies
+                      <img alt="" className="h-2.5 w-2.5" src={balconyIcon} />2
+                      Balconies
                     </li>
                   </ul>
 
@@ -327,7 +374,9 @@ function PropertySection({ search, onSearch }: {
                       </span>
                     </div>
                     <p className="shrink-0 text-[13px] font-semibold tracking-[-0.3px]">
-                      ${property.price.toLocaleString('en-US')}{property.mode === 'Rent' && '/mo'}
+                      {listings ? 'BDT ' : '$'}
+                      {property.price.toLocaleString('en-IN')}
+                      {property.mode === 'Rent' && '/mo'}
                     </p>
                   </div>
                 </div>
@@ -340,7 +389,8 @@ function PropertySection({ search, onSearch }: {
             aria-live="polite"
             className="mt-6 rounded-xl border border-dashed border-[#aeb5ad] py-10 text-center text-sm text-[#505750]"
           >
-            No properties are available for this search. Try another category or clear the filters.
+            No properties are available for this search. Try another category or
+            clear the filters.
           </p>
         )}
       </div>

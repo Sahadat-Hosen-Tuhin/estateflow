@@ -25,6 +25,21 @@ function app(store, secret, origin) {
       ensure(req.headers.origin === origin && req.is('application/json'))
     next()
   })
+  router.get('/health', async (req, res) => {
+    if (store.preview) {
+      return res.json({ status: 'ok', database: 'memory' })
+    }
+    try {
+      await store.health()
+      return res.json({ status: 'ok', database: 'connected' })
+    } catch (error) {
+      console.error('EstateFlow health check failed', error)
+      return res.status(503).json({
+        status: 'unhealthy',
+        database: 'unavailable',
+      })
+    }
+  })
   const limit = rateLimit({
     windowMs: 60000,
     limit: 30,

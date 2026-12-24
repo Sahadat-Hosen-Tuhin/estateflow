@@ -17,8 +17,12 @@ test('session cookie, csrf, revocation', async (t) => {
   const db = base(),
     secret = require('crypto').randomBytes(32).toString('hex')
   db.users[0].hash = require('bcryptjs').hashSync(secret, 10)
-  const store = { read: async () => ({ records: db }), save: async () => true }
-  const server = require('../src/app')(
+  const store = {
+    read: async () => ({ records: db }),
+    save: async () => true,
+    health: async () => {},
+  }
+  const server = require('../src/create-app')(
     store,
     secret,
     'http://localhost:5173',
@@ -35,6 +39,8 @@ test('session cookie, csrf, revocation', async (t) => {
       method: data ? 'POST' : 'GET',
       body: JSON.stringify(data),
     })
+  const health = await (await call('health')).json()
+  assert.deepEqual(health, { status: 'ok', database: 'connected' })
   const login = await call('auth/login', {
     email: db.users[0].email,
     password: secret,

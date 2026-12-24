@@ -4,7 +4,7 @@ const path = require('node:path')
 const express = require('express')
 const { seed } = require('../src/seed-data')
 const accounts = require('../src/accounts')
-const createApp = require('../src/app')
+const createApp = require('../src/create-app')
 async function preview() {
   let state = { records: seed(), revision: 1 }
   const local = {

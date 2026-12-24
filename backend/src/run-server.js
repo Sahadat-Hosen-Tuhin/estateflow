@@ -1,9 +1,13 @@
 const store = require('./store')
-const app = require('./app')
+const createApp = require('./create-app')
 store
   .connect()
   .then(() => {
-    app(store, process.env.JWT_ACCESS_SECRET, process.env.FRONTEND_URL).listen(
+    createApp(
+      store,
+      process.env.JWT_ACCESS_SECRET,
+      process.env.FRONTEND_URL,
+    ).listen(
       Number(process.env.PORT || 4000),
       '127.0.0.1',
       () => console.log('EstateFlow API ready'),

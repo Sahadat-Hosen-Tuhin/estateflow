@@ -38,8 +38,14 @@ async function save(doc) {
 async function initialize(records) {
   await Company.create({ _id: key, revision: 1, records })
 }
+async function health() {
+  if (mongoose.connection.readyState !== 1 || !mongoose.connection.db)
+    throw Error('MongoDB is not connected')
+  await mongoose.connection.db.admin().ping()
+}
 module.exports = {
   connect,
+  health,
   read,
   save,
   initialize,

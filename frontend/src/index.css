@@ -115,3 +115,44 @@
     scale: none;
   }
 }
+
+@layer components {
+  .workspace-skeleton-block {
+    background-color: #e4ece5;
+    background-image: linear-gradient(
+      100deg,
+      #e4ece5 8%,
+      #f5f8f4 22%,
+      #e4ece5 36%
+    );
+    background-size: 220% 100%;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .workspace-skeleton-block {
+      animation: workspace-shimmer 1.6s linear infinite;
+    }
+  }
+
+  .workspace .panel {
+    @apply min-w-0 rounded-3xl border border-black/5 bg-white p-4 shadow-sm shadow-emerald-950/5 sm:p-6;
+  }
+
+  .workspace :is(input:not([type=checkbox]), select) {
+    @apply min-w-0 max-w-full rounded-xl border border-stone-200 bg-white px-3 py-2.5 text-sm font-normal text-emerald-950;
+  }
+
+  .workspace .chip {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-black/10 bg-white px-3 py-2.5 text-xs font-medium transition hover:bg-emerald-50;
+  }
+
+  .workspace .primary {
+    @apply rounded-xl bg-[#143f32] px-5 py-3 text-sm font-semibold text-white transition hover:bg-emerald-800;
+  }
+}
+
+@keyframes workspace-shimmer {
+  to {
+    background-position: -220% 0;
+  }
+}

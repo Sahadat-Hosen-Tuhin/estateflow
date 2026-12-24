@@ -47,6 +47,6 @@ Each login uses the role alias followed by @estateflow.example. Use generated pa
 
 Dashboards read a role-scoped snapshot. Use Refresh after switching roles or wait for the next visible-tab refresh. Controls and workflows are simplified for a fictional presentation. No email delivery, cloud uploads, payment processing, biometric capture or AI calls are configured.
 
-## Verification and status
+## Verification and Status
 
-Run `npm test` in backend, and `npm run build` and `npm run lint` in frontend. See [DEV_LOG.md](DEV_LOG.md) for PRD coverage, remaining work and test scope. The owner's PRD.md, REQ.md and devLogs.txt are local planning files excluded by the existing Git rules. No real customer or employee information belongs in this demo.
+Run `npm test` in the backend and `npm run build` and `npm run lint` in the frontend to verify the project. This repository is intended for demonstration purposes only. No real customer or employee information should be used.

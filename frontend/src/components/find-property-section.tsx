@@ -1,3 +1,7 @@
+import Collapse from './collapse'
+import { motion } from 'framer-motion'
+import Reveal from './reveal'
+import { useReveal } from './use-reveal'
 import { useState } from 'react'
 import { ChevronDown, ChevronUp, Search } from 'lucide-react'
 import findPropertyImage from '../assets/find_prop_section/findpropSection.webp'
@@ -18,6 +22,7 @@ const guidanceItems = [
 ] as const
 
 function FindPropertySection() {
+  const reveal = useReveal()
   const [activeItem, setActiveItem] = useState<number | null>(0)
 
   return (
@@ -27,8 +32,8 @@ function FindPropertySection() {
       id="find-property"
     >
       <div className="mx-auto max-w-[1080px]">
-        <header className="text-center">
-          <p className="mx-auto inline-flex items-center gap-1.5 rounded-full border border-[#a9b89f] px-2.5 py-1 text-[9px] font-medium">
+        <motion.header {...reveal()} className="text-center">
+          <p className="mx-auto inline-flex items-center gap-1.5 rounded-full border border-[#a9b89f] px-2.5 py-1 text-xs font-medium">
             <Search aria-hidden="true" size={12} />
             A better way to find property
           </p>
@@ -40,11 +45,11 @@ function FindPropertySection() {
             <br />
             Finding It Should Be Too.
           </h2>
-        </header>
+        </motion.header>
 
-        <div className="mt-10 grid gap-7 sm:mt-12 lg:grid-cols-[1.4fr_1fr] lg:items-center lg:gap-5">
+        <Reveal effect="side" className="mt-10 grid gap-7 sm:mt-12 lg:grid-cols-[1.4fr_1fr] lg:items-center lg:gap-5">
           <div>
-            <p className="mb-5 max-w-[320px] text-[11px] leading-[1.45] text-[#414742]">
+            <p className="mb-5 max-w-[320px] text-sm leading-[1.45] text-[#414742]">
               We combine local market knowledge with a thoughtful approach to
               help you find properties that genuinely fit the way you want to
               live.
@@ -62,7 +67,7 @@ function FindPropertySection() {
                   <div key={item.title}>
                     <button
                       aria-expanded={isExpanded}
-                      className={`relative flex min-h-9 w-full items-center justify-between overflow-hidden rounded-xl px-3 py-2 text-left transition-colors ${
+                      className={`relative flex min-h-9 w-full items-center justify-between overflow-hidden rounded-xl px-3 py-2 text-left transition-[min-height,background-color] duration-300 ${
                         isExpanded
                           ? 'min-h-[76px] bg-white/85'
                           : 'bg-[#edf4e7] hover:bg-[#e6efdf]'
@@ -94,11 +99,11 @@ function FindPropertySection() {
                         >
                           {item.title}
                         </span>
-                        {isExpanded && (
-                          <span className="mt-1 block text-[10px] text-[#505750]">
+                        <Collapse open={isExpanded}>
+                          <span className="block pt-1 text-sm text-[#505750]">
                             {item.description}
                           </span>
-                        )}
+                        </Collapse>
                       </span>
                       <span className="relative z-10 ml-3 grid h-4 w-4 shrink-0 place-items-center rounded-full bg-black text-white">
                         {isExpanded ? (
@@ -116,20 +121,21 @@ function FindPropertySection() {
 
           <div className="min-w-0">
             <img
+              loading="lazy"
               alt="A real estate agent helping clients choose their new home"
-              className="aspect-[1.63/1] w-full rounded-2xl object-cover"
+              className="zoom-photo aspect-[1.63/1] w-full rounded-2xl object-cover"
               src={findPropertyImage}
             />
             <h3 className="mt-3 text-[19px] font-medium tracking-[-0.4px]">
               How we help
             </h3>
-            <p className="mt-1 max-w-[440px] text-[11px] leading-[1.4] text-[#414742]">
+            <p className="mt-1 max-w-[440px] text-sm leading-[1.4] text-[#414742]">
               From the first viewing to the final signature, we guide you
               through the process with clarity, care, and a deep understanding
               of what matters most.
             </p>
           </div>
-        </div>
+        </Reveal>
       </div>
     </section>
   )

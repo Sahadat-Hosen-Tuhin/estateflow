@@ -19,3 +19,99 @@
     min-height: 100vh;
   }
 }
+
+@layer base {
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-emerald-800 ring-2 ring-white;
+  }
+
+  button:enabled, select {
+    @apply cursor-pointer;
+  }
+
+  button:disabled {
+    @apply opacity-40;
+  }
+
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    @apply scroll-smooth;
+  }
+
+  :is(button, a, summary, label:has(select)) {
+    @apply transition-[color,background-color,border-color,box-shadow,translate,scale] duration-200 ease-out;
+  }
+
+  :is(button:enabled, summary, a.rounded-full):active {
+    @apply scale-95;
+  }
+
+  :is(button, a, label) :is(svg, img) {
+    @apply transition-[translate,rotate,scale,opacity] duration-300 ease-out;
+  }
+
+  label:has(select:focus) {
+    @apply bg-emerald-50;
+  }
+
+  select:open + svg {
+    @apply rotate-180;
+  }
+
+  @supports (interpolate-size: allow-keywords) {
+    details::details-content {
+      interpolate-size: allow-keywords;
+      @apply h-0 overflow-hidden opacity-0 transition-[height,opacity,content-visibility] transition-discrete duration-300;
+    }
+
+    details[open]::details-content {
+      @apply h-auto opacity-100;
+    }
+  }
+
+  .lift-card {
+    @apply transition-[translate,box-shadow] duration-300 ease-out;
+  }
+
+  .zoom-photo {
+    @apply transition-[scale] duration-500 ease-out;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .lift-card:hover {
+      @apply -translate-y-1 shadow-xl shadow-emerald-950/15;
+    }
+
+    .zoom-photo:hover {
+      @apply scale-[1.025];
+    }
+
+    :is(button:enabled, a, summary).rounded-full:hover {
+      @apply -translate-y-0.5 shadow-md shadow-emerald-950/10;
+    }
+
+    nav a:not([aria-current]):hover {
+      @apply text-emerald-800;
+    }
+
+    :is(a, button:enabled):hover :is(svg, img) {
+      @apply scale-110;
+    }
+
+    a:hover .lucide-arrow-up-right {
+      @apply translate-x-0.5 -translate-y-0.5;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #root * {
+    @apply transition-none;
+  }
+
+  .group:hover img {
+    scale: none;
+  }
+}

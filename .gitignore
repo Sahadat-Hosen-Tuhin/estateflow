@@ -3,6 +3,9 @@ node_modules/
 feature-requirement.txt
 developmentrules.txt
 devLogs.txt
+PRD.md
+REQ.md
+
 
 # Build output
 dist/

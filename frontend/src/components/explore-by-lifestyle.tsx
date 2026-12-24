@@ -1,3 +1,7 @@
+import { motion } from 'framer-motion'
+import Reveal from './reveal'
+import { useReveal } from './use-reveal'
+import { emptySearch, type SearchAction } from '../search'
 import { ArrowRight, Grid2X2 } from 'lucide-react'
 import apartmentOfficeImage from '../assets/exploreByLifeStyle/appartment_offices.webp'
 import familyHouseImage from '../assets/exploreByLifeStyle/family_houses.webp'
@@ -6,18 +10,21 @@ import introImage from '../assets/exploreByLifeStyle/small image.webp'
 
 const lifestyleCards = [
   {
+    category: 'House',
     title: 'Family Houses',
     description: 'More room for life to happen',
     image: familyHouseImage,
     alt: 'A modern family home surrounded by a garden',
   },
   {
-    title: 'Apartments & Offices',
+    category: 'Apartment',
+    title: 'Apartments',
     description: 'Contemporary homes close to everything',
     image: apartmentOfficeImage,
     alt: 'A contemporary apartment building against a blue sky',
   },
   {
+    category: 'Office',
     title: 'Office Buildings',
     description: 'Distinctive spaces for your business',
     image: officeBuildingImage,
@@ -25,7 +32,8 @@ const lifestyleCards = [
   },
 ] as const
 
-function ExploreByLifestyle() {
+function ExploreByLifestyle({ onSearch }: { onSearch: SearchAction }) {
+  const reveal = useReveal()
   return (
     <section
       aria-labelledby="explore-lifestyle-title"
@@ -33,8 +41,8 @@ function ExploreByLifestyle() {
       id="explore-by-lifestyle"
     >
       <div className="mx-auto max-w-[1080px]">
-        <header className="text-center">
-          <p className="mx-auto inline-flex items-center gap-1.5 rounded-full border border-[#a9b89f] px-2.5 py-1 text-[9px] font-medium">
+        <motion.header {...reveal()} className="text-center">
+          <p className="mx-auto inline-flex items-center gap-1.5 rounded-full border border-[#a9b89f] px-2.5 py-1 text-xs font-medium">
             <Grid2X2 aria-hidden="true" size={12} />
             Explore by lifestyle
           </p>
@@ -46,39 +54,41 @@ function ExploreByLifestyle() {
             <br />
             Fits Your Life.
           </h2>
-        </header>
+        </motion.header>
 
-        <div className="mt-7 grid gap-4 sm:mt-8 sm:grid-cols-[minmax(0,0.9fr)_minmax(0,1.9fr)] sm:items-center sm:gap-5">
+        <Reveal effect="side" className="mt-7 grid gap-4 sm:mt-8 sm:grid-cols-[minmax(0,0.9fr)_minmax(0,1.9fr)] sm:items-center sm:gap-5">
           <img
+            loading="lazy"
             alt="Modern apartment buildings in a city"
             className="aspect-[3/2] w-full rounded-2xl object-cover"
             src={introImage}
           />
 
           <div className="flex flex-col justify-between gap-7 sm:min-h-[137px]">
-            <p className="ml-auto max-w-[260px] text-[10px] leading-[1.4] text-[#414742] sm:text-right">
-              Explore apartments, houses, land, and office spaces in locations
+            <p className="ml-auto max-w-[260px] text-sm leading-[1.4] text-[#414742] sm:text-right">
+              Explore apartments, houses, villas, and office spaces in locations
               chosen for living, working, and investing.
             </p>
             <p className="text-[15px] font-medium leading-[1.25] tracking-[-0.25px] sm:text-[16px] lg:text-[18px]">
               “We Bring You The Right Properties For Every Need - From Modern
-              Apartments And Family Houses To Premium Land And Professional
+              Apartments And Family Houses To Villas And Professional
               Office Spaces.”
             </p>
           </div>
-        </div>
+        </Reveal>
 
         <ul
           aria-label="Explore property types"
           className="-mx-5 mt-6 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 sm:pb-0"
         >
-          {lifestyleCards.map((card) => (
-            <li
+          {lifestyleCards.map((card, index) => (
+            <motion.li {...reveal(index, 'zoom')}
               className="min-w-[72%] snap-start sm:min-w-0"
               key={card.title}
             >
-              <article className="group relative aspect-[3/4] overflow-hidden rounded-[18px] bg-[#dfe8d8]">
+              <article className="lift-card group relative aspect-[3/4] overflow-hidden rounded-[18px] bg-[#dfe8d8]">
                 <img
+                  loading="lazy"
                   alt={card.alt}
                   className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
                   src={card.image}
@@ -91,11 +101,13 @@ function ExploreByLifestyle() {
                   <h3 className="text-[15px] font-medium text-white sm:text-[16px]">
                     {card.title}
                   </h3>
-                  <p className="mt-1 text-[9px] text-white/85">
+                  <p className="mt-1 text-xs text-white/85">
                     {card.description}
                   </p>
                   <a
-                    className="mt-3 flex h-9 items-center justify-between rounded-full bg-white/35 px-3 text-[9px] font-medium text-white backdrop-blur-sm transition-colors hover:bg-white/50"
+                    className="mt-3 flex h-9 items-center justify-between rounded-full bg-white/35 px-3 text-xs font-medium text-white backdrop-blur-sm transition-colors hover:bg-white/50"
+                    aria-label={'Explore ' + card.title}
+                    onClick={() => onSearch({ ...emptySearch, propertyType: card.category })}
                     href="#properties"
                   >
                     Explore Now
@@ -105,7 +117,7 @@ function ExploreByLifestyle() {
                   </a>
                 </div>
               </article>
-            </li>
+            </motion.li>
           ))}
         </ul>
       </div>

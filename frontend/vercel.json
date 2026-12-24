@@ -1,6 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://estateflow-ngzy.vercel.app/api/:path*"
+    },
     { "source": "/workspace", "destination": "/" },
     { "source": "/workspace/:path*", "destination": "/" }
   ]

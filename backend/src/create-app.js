@@ -9,6 +9,19 @@ const { ZodError } = require('zod')
 const { scope, listing } = require('./access')
 const { actions } = require('./actions')
 const { ensure, log } = require('./core')
+async function sendHealth(store, res) {
+  if (store.preview) return res.json({ status: 'ok', database: 'memory' })
+  try {
+    await store.health()
+    return res.json({ status: 'ok', database: 'connected' })
+  } catch (error) {
+    console.error('EstateFlow health check failed', error)
+    return res.status(503).json({
+      status: 'unhealthy',
+      database: 'unavailable',
+    })
+  }
+}
 function app(store, secret, origin) {
   if (!secret || secret.length < 32) throw Error('Run npm run setup')
   const app = express(),
@@ -18,6 +31,7 @@ function app(store, secret, origin) {
     express.json({ limit: '16kb' }),
     require('cookie-parser')(),
   )
+  app.get(['/', '/health'], (req, res) => sendHealth(store, res))
   app.use('/api/v1', router)
   router.use((req, res, next) => {
     res.set('Cache-Control', 'no-store')
@@ -25,21 +39,7 @@ function app(store, secret, origin) {
       ensure(req.headers.origin === origin && req.is('application/json'))
     next()
   })
-  router.get('/health', async (req, res) => {
-    if (store.preview) {
-      return res.json({ status: 'ok', database: 'memory' })
-    }
-    try {
-      await store.health()
-      return res.json({ status: 'ok', database: 'connected' })
-    } catch (error) {
-      console.error('EstateFlow health check failed', error)
-      return res.status(503).json({
-        status: 'unhealthy',
-        database: 'unavailable',
-      })
-    }
-  })
+  router.get('/health', (req, res) => sendHealth(store, res))
   const limit = rateLimit({
     windowMs: 60000,
     limit: 30,
